@@ -1,0 +1,98 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.23.0
+  name: nodereddestinations.nodered-flow-operator.simone201.github.io
+spec:
+  group: nodered-flow-operator.simone201.github.io
+  names:
+    kind: NodeRedDestination
+    listKind: NodeRedDestinationList
+    plural: nodereddestinations
+    shortNames:
+    - nrd
+    singular: nodereddestination
+  scope: Namespaced
+  versions:
+  - name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              adminURL:
+                description: AdminURL is the base URL of the Node-RED Admin API.
+                maxLength: 2048
+                pattern: ^https?://
+                type: string
+                x-kubernetes-validations:
+                - message: adminURL is immutable
+                  rule: self == oldSelf
+              auth:
+                properties:
+                  secretRef:
+                    properties:
+                      name:
+                        maxLength: 253
+                        minLength: 1
+                        pattern: ^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$
+                        type: string
+                    required:
+                    - name
+                    type: object
+                  type:
+                    enum:
+                    - Bearer
+                    - Password
+                    type: string
+                required:
+                - secretRef
+                - type
+                type: object
+              caConfigMapRef:
+                description: CAConfigMapRef adds a PEM CA to system trust. Its key
+                  defaults to ca.crt.
+                properties:
+                  key:
+                    maxLength: 253
+                    minLength: 1
+                    pattern: ^[-._a-zA-Z0-9]+$
+                    type: string
+                  name:
+                    maxLength: 253
+                    minLength: 1
+                    pattern: ^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$
+                    type: string
+                required:
+                - name
+                type: object
+            required:
+            - adminURL
+            type: object
+            x-kubernetes-validations:
+            - message: authentication and custom CA trust require HTTPS
+              rule: '!has(self.auth) && !has(self.caConfigMapRef) || self.adminURL.startsWith(''https://'')'
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true

@@ -1,0 +1,7 @@
+image:
+  repository: ghcr.io/simone201/nodered-flow-operator
+  # Defaults to Chart.appVersion.
+  tag: ""
+  # When set, the digest takes precedence over the tag.
+  digest: ""
+  pullPolicy: IfNotPresent

@@ -1,0 +1,9 @@
+apiVersion: v2
+name: nodered-flow-operator
+description: Reconcile Node-RED tabs from Kubernetes ConfigMaps
+home: https://github.com/simone201/nodered-flow-operator
+sources:
+  - https://github.com/simone201/nodered-flow-operator
+type: application
+version: 0.2.0
+appVersion: "0.2.0"

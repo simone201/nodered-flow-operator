@@ -1,0 +1,10 @@
+**
+!go.mod
+!go.sum
+!LICENSE
+!api/
+!api/**
+!cmd/
+!cmd/**
+!internal/
+!internal/**
