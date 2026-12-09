@@ -4,9 +4,9 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     controller-gen.kubebuilder.io/version: v0.23.0
-  name: nodereddestinations.nodered-flow-operator.simone201.github.io
+  name: nodereddestinations.nrfo.simone201.github.io
 spec:
-  group: nodered-flow-operator.simone201.github.io
+  group: nrfo.simone201.github.io
   names:
     kind: NodeRedDestination
     listKind: NodeRedDestinationList

@@ -1,0 +1,63 @@
+name: Publish release images
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_id:
+        description: Numeric ID of the draft GitHub release containing the verified image archives
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_ID: ${{ inputs.release_id }}
+    steps:
+      - name: Verify and publish both Linux images
+        shell: bash
+        run: |
+          [[ "$RELEASE_ID" =~ ^[0-9]+$ ]]
+          release=$(gh api "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}")
+          tag=$(jq -er 'select(.draft) | .tag_name' <<< "$release")
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:${tag#v}"
+          local_image="nodered-flow-operator:${tag#v}"
+
+          download() {
+            local id
+            id=$(jq -er --arg name "$1" '.assets[] | select(.name == $name) | .id' <<< "$release")
+            gh api -H 'Accept: application/octet-stream' \
+              "repos/${GITHUB_REPOSITORY}/releases/assets/${id}" > "$1"
+          }
+
+          download SHA256SUMS
+          for arch in amd64 arm64; do
+            archive="nodered-flow-operator-linux-${arch}.tar"
+            download "$archive"
+            awk -v file="$archive" '$2 == file' SHA256SUMS | sha256sum --check -
+            docker load --input "$archive"
+            [[ "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$local_image")" == "linux/${arch}" ]]
+            if [[ "$arch" == amd64 ]]; then
+              if output=$(docker run --rm "$local_image" 2>&1); then
+                echo "Expected the operator to require WATCH_NAMESPACE" >&2
+                exit 1
+              fi
+              grep -F 'WATCH_NAMESPACE must name the namespace to watch' <<< "$output"
+            fi
+            docker tag "$local_image" "${image}-${arch}"
+          done
+
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "${image}-amd64"
+          docker push "${image}-arm64"
+          docker buildx imagetools create --tag "$image" "${image}-amd64" "${image}-arm64"
+          docker buildx imagetools inspect --raw "$image" |
+            jq -e '[.manifests[].platform | "\(.os)/\(.architecture)"] | sort == ["linux/amd64", "linux/arm64"]'
+          docker buildx imagetools inspect "$image" >> "$GITHUB_STEP_SUMMARY"

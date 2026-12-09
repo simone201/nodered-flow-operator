@@ -1,7 +1,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - crds/nodered-flow-operator.simone201.github.io_nodereddestinations.yaml
-  - crds/nodered-flow-operator.simone201.github.io_noderedflows.yaml
+  - crds/nrfo.simone201.github.io_nodereddestinations.yaml
+  - crds/nrfo.simone201.github.io_noderedflows.yaml
   - rbac.yaml
   - deployment.yaml

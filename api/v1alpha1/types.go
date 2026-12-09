@@ -1,6 +1,6 @@
 // Package v1alpha1 contains the operator's Kubernetes API.
 // +kubebuilder:object:generate=true
-// +groupName=nodered-flow-operator.simone201.github.io
+// +groupName=nrfo.simone201.github.io
 package v1alpha1
 
 import (
@@ -10,7 +10,7 @@ import (
 )
 
 var (
-	GroupVersion  = schema.GroupVersion{Group: "nodered-flow-operator.simone201.github.io", Version: "v1alpha1"}
+	GroupVersion  = schema.GroupVersion{Group: "nrfo.simone201.github.io", Version: "v1alpha1"}
 	schemeBuilder = &scheme.Builder{GroupVersion: GroupVersion}
 	AddToScheme   = schemeBuilder.AddToScheme
 )

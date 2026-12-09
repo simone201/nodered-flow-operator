@@ -8,10 +8,10 @@ kind: Role
 metadata:
   name: nodered-flow-operator
 rules:
-  - apiGroups: ["nodered-flow-operator.simone201.github.io"]
+  - apiGroups: ["nrfo.simone201.github.io"]
     resources: ["noderedflows", "nodereddestinations"]
     verbs: ["get", "list", "watch", "patch"]
-  - apiGroups: ["nodered-flow-operator.simone201.github.io"]
+  - apiGroups: ["nrfo.simone201.github.io"]
     resources: ["noderedflows/status"]
     verbs: ["patch"]
   - apiGroups: [""]

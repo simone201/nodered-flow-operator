@@ -31,7 +31,7 @@ Use a disposable kind cluster and follow the README example for each install met
 2. Change the ConfigMap export by updating a node property. Confirm the editor reflects the change. Change the same property in the editor and deploy it. Confirm the operator restores the ConfigMap version after its next drift check.
 3. Delete the example flow with its default policy and confirm its tab is still deployed. Create another tab in the editor, export it into a ConfigMap, and create a flow with its exact `adoptTabID` and `retentionPolicy: Delete`. Confirm that the adopted tab retains its ID and receives the ownership marker.
 4. Break Service routing with `kubectl -n flow-system patch service nodered -p '{"spec":{"selector":{"smoke-block":"true"}}}'`. Delete the adopted resource with `--wait=false`. Confirm that it remains terminating with its finalizer.
-5. Restore routing with `kubectl -n flow-system patch service nodered -p '{"spec":{"selector":{"smoke-block":null}}}'`. Confirm that the adopted tab is removed and the unrelated tab is still deployed. Follow the README uninstall order.
+5. Restore routing with `kubectl -n flow-system patch service nodered -p '{"spec":{"selector":{"smoke-block":null}}}'`. Confirm that the adopted tab is removed and the unrelated tab is still deployed. Follow the [uninstall order](docs/deployment.md#uninstall).
 
 ## Prepare a release
 
@@ -42,7 +42,7 @@ Build and scan both platform images with a Linux container runtime and Docker Bu
 ```sh
 set -e
 IMAGE_REPOSITORY=ghcr.io/simone201/nodered-flow-operator
-VERSION=0.2.0
+VERSION=0.1.0
 go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
 (cd cmd/operator && go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 -scan module)
 for arch in amd64 arm64; do
@@ -61,5 +61,7 @@ docker buildx imagetools create --tag "${IMAGE_REPOSITORY}:${VERSION}" "${IMAGE_
 docker buildx imagetools inspect "${IMAGE_REPOSITORY}:${VERSION}"
 helm push "dist/${VERSION}/nodered-flow-operator-${VERSION}.tgz" oci://ghcr.io/simone201/charts
 ```
+
+To publish images from a draft GitHub release instead, attach both Docker image archives as `nodered-flow-operator-linux-amd64.tar` and `nodered-flow-operator-linux-arm64.tar`, tagged locally as `nodered-flow-operator:$VERSION`. Attach `SHA256SUMS` with their checksums, then run **Publish release images** with the draft release's numeric ID. Publish the release after the workflow verifies the GHCR index.
 
 Keep the Go directive and builder on the current stable Go patch release. Update and verify pinned image digests together with the scans.

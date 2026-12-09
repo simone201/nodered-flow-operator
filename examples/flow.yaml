@@ -14,14 +14,14 @@ data:
        "complete":"payload","targetType":"msg","x":350,"y":100,"wires":[]}
     ]
 ---
-apiVersion: nodered-flow-operator.simone201.github.io/v1alpha1
+apiVersion: nrfo.simone201.github.io/v1alpha1
 kind: NodeRedDestination
 metadata:
   name: demo
 spec:
   adminURL: http://nodered:1880
 ---
-apiVersion: nodered-flow-operator.simone201.github.io/v1alpha1
+apiVersion: nrfo.simone201.github.io/v1alpha1
 kind: NodeRedFlow
 metadata:
   name: hello
